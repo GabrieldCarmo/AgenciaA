@@ -3,7 +3,7 @@ session_start();
 include "conexao.php";
 
 // Se usuário estiver logado envia-lo para o index.php
-if (isset($_SESSION["usuario_id"])){
+if (isset($_SESSION["id"])){
     header("location: index.php");
     exit;
 }
@@ -13,25 +13,25 @@ $erro = "";
 if($_SERVER["REQUEST_METHOD"] == "POST"){
     $email = trim($_POST["email"] ?? "");
     $senha = $_POST["senha"] ?? "";
-}
 
-if($email === "" || $senha === ""){
-    $erro = "informar usuário e senha";
-}else{
-    $sqlLogin = "SELECT usuario_id, nome, email, senha FROM tbl_usuarios WHERE email = :email";
-    $preparaLogin = $cn->prepare($sqlLogin);
-    $preparaLogin->bindValue(':email', $email, PDO::PARAM_STR);
-    $preparaLogin->execute();
-    $usuarioLogado = $preparaLogin->fetch(PDO::FETCH_ASSOC);
+    if($email === "" || $senha === ""){
+        $erro = "informar usuário e senha";
+    }else{
+        $sqlLogin = "SELECT usuario_id, nome, email, senha, tipo_perfil FROM tbl_usuarios WHERE email = :email";
+        $preparaLogin = $cn->prepare($sqlLogin);
+        $preparaLogin->bindValue(':email', $email, PDO::PARAM_STR);
+        $preparaLogin->execute();
+        $usuarioLogado = $preparaLogin->fetch(PDO::FETCH_ASSOC);
 
-    if($usuarioLogado && password_verify($senha, $usuarioLogado["senha"])){
-        $_SESSION["id"] = $usuarioLogado["usuario_id"];
-        $_SESSION["nome"] = $usuarioLogado["nome"];
-        $_SESSION["perfil"] = $usuarioLogado["tipo_perfil"];
-        header("location: index.php");
-        exit;
-    } else {
-        $erro = "Usuário ou senha inválidos";
+        if($usuarioLogado && password_verify($senha, $usuarioLogado["senha"])){
+            $_SESSION["id"] = $usuarioLogado["usuario_id"];
+            $_SESSION["nome"] = $usuarioLogado["nome"];
+            $_SESSION["perfil"] = $usuarioLogado["tipo_perfil"];
+            header("location: index.php");
+            exit;
+        } else {
+            $erro = "Usuário ou senha inválidos";
+        }
     }
 }
 ?>
